@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuyenPhatAm_STEAM_Festival_2026</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .word-token {
+      cursor: pointer;
+      border-radius: 0.25rem;
+      padding: 0 2px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .word-token:hover {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+    }
+    .word-token.word-active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+    .word-token.word-key {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: #059669;
+      text-underline-offset: 4px;
+    }
+    .sentence-card {
+      transition: all 0.2s ease;
+    }
+    .sentence-card.speaking {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 4px 14px -2px rgba(37, 99, 235, 0.16);
+    }
+    .sentence-card.shadow-wait {
+      border-color: #d97706;
+      background-color: #fffbeb;
+      box-shadow: 0 4px 14px -2px rgba(217, 119, 6, 0.18);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1.5px solid #334155 !important;
+        margin-bottom: 14px;
+        padding: 14px;
+        border-radius: 10px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast notification -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm font-medium shadow-xl border border-slate-700 flex items-center gap-2.5 transition-all">
+    <span id="toast-icon" class="text-emerald-400"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Luyện Phát Âm Lời Thoại STEAM 2026</h1>
+          <p class="text-xs text-slate-500 truncate">Lớp 11A4 • THPT Phan Chu Trinh • Phép Dời Hình &amp; Lễ Hội Hoa Đà Lạt</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl" aria-label="Chế độ học">
+        <button data-tab="studio" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+          Luyện Phát Âm
+        </button>
+        <button data-tab="vocab" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Thuật Ngữ Khó (28)
+        </button>
+        <button data-tab="stage" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Sân Khấu &amp; Cue Cards
+        </button>
+      </nav>
+
+      <!-- Progress Pill + Mobile Menu -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+          <span class="text-xs font-semibold text-emerald-800">Tiến độ:</span>
+          <span id="header-progress-text" class="text-xs font-bold text-emerald-700">0/8</span>
+        </div>
+        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Mở menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-2.5 flex gap-2">
+      <button data-tab="studio" class="tab-btn flex-1 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white">Luyện Đọc</button>
+      <button data-tab="vocab" class="tab-btn flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Thuật Ngữ</button>
+      <button data-tab="stage" class="tab-btn flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Sân Khấu</button>
+    </div>
+  </header>
+
+  <!-- Audio Control Bar (Global for Studio & Vocab) -->
+  <div id="audio-toolbar" class="no-print bg-slate-900 text-slate-100 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Voice selector -->
+        <div class="flex items-center gap-2">
+          <label for="voice-select" class="text-xs font-medium text-slate-400">Giọng đọc:</label>
+          <select id="voice-select" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5 max-w-[200px] focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">Đang tải giọng Tiếng Anh...</option>
+          </select>
+        </div>
+
+        <!-- Speed selector -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-medium text-slate-400">Tốc độ:</span>
+          <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+            <button data-rate="0.65" class="rate-btn px-2 py-1 text-xs rounded-md text-slate-300 hover:text-white">0.65x</button>
+            <button data-rate="0.8" class="rate-btn px-2 py-1 text-xs rounded-md bg-emerald-600 text-white font-semibold">0.8x</button>
+            <button data-rate="0.95" class="rate-btn px-2 py-1 text-xs rounded-md text-slate-300 hover:text-white">0.95x</button>
+            <button data-rate="1.1" class="rate-btn px-2 py-1 text-xs rounded-md text-slate-300 hover:text-white">1.1x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stop Audio & Speaking Indicator -->
+      <div class="flex items-center gap-2.5">
+        <div id="speaking-status" class="hidden items-center gap-2 text-xs text-emerald-300 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="speaking-status-text">Đang đọc mẫu...</span>
+        </div>
+        <button id="global-stop-btn" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-40" disabled>
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+          Dừng đọc
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: STUDIO LUYỆN PHÁT ÂM ==================== -->
+    <section id="view-studio" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Sidebar: 8 Script Cues -->
+      <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 bg-slate-50/70">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-slate-800">Mục lục 8 Lời thoại (45')</h2>
+            <button id="reset-progress-btn" class="text-xs text-slate-400 hover:text-rose-600 transition-colors" title="Đặt lại tiến độ luyện tập">Đặt lại</button>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="sidebar-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="cue-list" class="divide-y divide-slate-100 max-h-[68vh] overflow-y-auto"></div>
+      </aside>
+
+      <!-- Right Main Workspace -->
+      <div class="lg:col-span-8 xl:col-span-9 space-y-5">
+
+        <!-- Cue Header Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span id="cue-section-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"></span>
+                <span id="cue-time-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700"></span>
+              </div>
+              <h2 id="cue-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+              <p id="cue-subtitle" class="text-sm text-slate-500 mt-0.5"></p>
+            </div>
+            <button id="toggle-mastered-btn" class="px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="mastered-btn-label">Đánh dấu đã thuộc</span>
+            </button>
+          </div>
+
+          <!-- Context & Math Formula -->
+          <div class="space-y-2.5 mt-3">
+            <div class="text-xs sm:text-sm text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+              <span class="font-semibold text-slate-800">Bối cảnh sân khấu:</span>
+              <span id="cue-context"></span>
+            </div>
+            <div id="cue-formula-box" class="hidden text-xs sm:text-sm bg-rose-50/80 border border-rose-200 text-rose-900 rounded-xl px-3.5 py-2.5 font-mono">
+              <span class="font-sans font-bold text-rose-700 mr-1.5">Công thức chuẩn hóa:</span>
+              <span id="cue-formula-text" class="font-semibold"></span>
+            </div>
+          </div>
+
+          <!-- Action Controls Bar -->
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="play-all-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Đọc cả đoạn
+              </button>
+              <button id="shadow-mode-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-colors" title="Máy đọc 1 câu rồi dừng 5 giây để Thầy/Cô đọc đuổi theo">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                Đọc đuổi (Shadowing)
+              </button>
+              <button id="mic-practice-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                </svg>
+                <span id="mic-btn-label">Kiểm tra giọng đọc</span>
+              </button>
+            </div>
+
+            <!-- Display Toggles -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="toggle-phonetics-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700">
+                Phiên âm bồi: Bật
+              </button>
+              <button id="toggle-vi-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700">
+                Dịch Việt: Bật
+              </button>
+              <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                <button id="font-dec-btn" class="px-2 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100" title="Thu nhỏ chữ">A-</button>
+                <button id="font-inc-btn" class="px-2 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 border-l border-slate-200" title="Phóng to chữ">A+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shadowing Countdown Banner -->
+          <div id="shadow-banner" class="hidden mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="shadow-banner-text" class="text-sm font-semibold text-amber-900">Đang ở chế độ đọc đuổi...</span>
+            </div>
+            <span id="shadow-countdown" class="text-sm font-extrabold text-amber-700 tabular-nums"></span>
+          </div>
+
+          <!-- Speech Recognition Result Panel -->
+          <div id="mic-panel" class="hidden mt-4 rounded-xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="mic-pulse" class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                <span id="mic-status" class="text-xs font-bold text-indigo-900 uppercase tracking-wide">Sẵn sàng thu âm</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="mic-score-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"></span>
+                <button id="close-mic-panel" class="text-xs text-slate-500 hover:text-slate-800">Đóng</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600">Hãy đọc to đoạn Tiếng Anh bên dưới. Hệ thống sẽ đối chiếu từng từ bạn đọc:</p>
+            <div id="mic-transcript" class="text-sm bg-white border border-indigo-100 rounded-lg p-3 min-h-[48px] text-slate-700 italic">
+              Chưa có dữ liệu giọng nói...
+            </div>
+            <div id="mic-word-diff" class="hidden text-sm leading-relaxed bg-white border border-indigo-100 rounded-lg p-3"></div>
+          </div>
+        </div>
+
+        <!-- Word Lookup Popover Banner (when clicking any word) -->
+        <div id="word-tip-bar" class="hidden bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-white px-2 py-0.5 rounded-md border border-blue-200">Từ vừa bấm</span>
+            <span id="word-tip-word" class="font-extrabold text-slate-900"></span>
+            <span id="word-tip-ipa" class="font-mono text-xs text-blue-700"></span>
+            <span id="word-tip-bo" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md"></span>
+            <span id="word-tip-vi" class="text-xs text-slate-600"></span>
+          </div>
+          <button id="word-tip-replay" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Nghe chậm (0.65x)</button>
+        </div>
+
+        <!-- Sentence-by-Sentence Practice Cards -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Luyện từng câu (Bấm vào từ bất kỳ để nghe phát âm từ đó)</h3>
+            <span id="sentence-count-label" class="text-xs text-slate-400"></span>
+          </div>
+          <div id="sentences-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Call to Action Highlight & Full Reference Box -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Call to Action & Delivery Tip -->
+          <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Hiệu lệnh &amp; Tác phong sân khấu</h3>
+              <button id="play-cta-btn" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Hô hiệu lệnh
+              </button>
+            </div>
+            <div id="cta-box" class="hidden bg-white border border-emerald-200 rounded-xl px-3.5 py-2.5">
+              <div class="text-xs text-slate-500">Câu chốt hô to, dõng dạc:</div>
+              <div id="cta-text" class="text-base font-extrabold text-emerald-700 mt-0.5"></div>
+            </div>
+            <p id="cue-stage-tip" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Full Vietnamese Translation -->
+          <div id="full-vi-card" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700">Bản dịch Tiếng Việt toàn đoạn</h3>
+            <p id="cue-full-vi" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Prev / Next Cue Navigation -->
+        <div class="flex items-center justify-between pt-2">
+          <button id="prev-cue-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-sm font-semibold text-slate-700 flex items-center gap-2 disabled:opacity-40">
+            <span>← Phần trước</span>
+          </button>
+          <span id="cue-pager-label" class="text-xs font-semibold text-slate-500"></span>
+          <button id="next-cue-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white flex items-center gap-2 disabled:opacity-40">
+            <span>Phần tiếp theo →</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: KHO THUẬT NGỮ KHÓ & IPA ==================== -->
+    <section id="view-vocab" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Kho Thuật Ngữ Toán Học &amp; Từ Khó Đọc (28 từ)</h2>
+            <p class="text-sm text-slate-500">Trích lọc toàn bộ từ chuyên môn trong kịch bản kèm phiên âm quốc tế IPA và phiên âm bồi dễ nhớ.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="vocab-search" type="text" placeholder="Tìm từ Tiếng Anh hoặc nghĩa..." class="w-full sm:w-64 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Category Chips -->
+        <div id="vocab-filters" class="flex flex-wrap gap-2 mt-4">
+          <button data-cat="all" class="vocab-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white">Tất cả</button>
+          <button data-cat="opening" class="vocab-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Khai mạc</button>
+          <button data-cat="math" class="vocab-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Toán học &amp; Phép dời hình</button>
+          <button data-cat="exhibition" class="vocab-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Triển lãm &amp; Bế mạc</button>
+          <button data-cat="cta" class="vocab-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Hiệu lệnh sân khấu</button>
+        </div>
+      </div>
+
+      <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: SÂN KHẤU & CUE CARDS ==================== -->
+    <section id="view-stage" class="hidden space-y-6">
+
+      <!-- Stage Teleprompter Control Panel -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-7 shadow-lg border border-slate-800 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Chế độ Sân Khấu (Teleprompter / Cue Card)</span>
+            <h2 id="stage-title" class="text-lg sm:text-xl font-extrabold text-white mt-0.5"></h2>
+          </div>
+
+          <!-- 45-Minute Lesson Timer + Print -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl">
+              <span class="text-xs text-slate-400">Đồng hồ tiết 45':</span>
+              <span id="stage-timer-display" class="font-mono text-sm font-bold text-emerald-400 tabular-nums">00:00</span>
+              <button id="timer-toggle-btn" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">Chạy</button>
+              <button id="timer-reset-btn" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Đặt lại</button>
+            </div>
+            <button id="print-cuecards-btn" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+              </svg>
+              In Thẻ Cầm Tay A6
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage Card Body -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="stage-time" class="px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300 font-semibold"></span>
+            <div class="flex items-center gap-2">
+              <button id="stage-toggle-phonetics" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Ẩn/Hiện phiên âm bồi</button>
+              <button id="stage-play-btn" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Nghe mẫu</button>
+            </div>
+          </div>
+
+          <div id="stage-formula" class="hidden font-mono text-sm bg-rose-950/60 border border-rose-500/40 text-rose-200 px-4 py-2.5 rounded-xl"></div>
+
+          <div id="stage-en" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-relaxed text-white"></div>
+
+          <div id="stage-phonetics" class="text-base sm:text-lg leading-relaxed text-amber-300 bg-slate-800/80 border border-slate-700 rounded-xl p-4"></div>
+
+          <div id="stage-vi" class="text-sm sm:text-base text-slate-300 leading-relaxed border-l-4 border-emerald-500 pl-4"></div>
+        </div>
+
+        <!-- Stage Navigation -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-800">
+          <button id="stage-prev-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold disabled:opacity-40">← Thẻ trước</button>
+          <div id="stage-dots" class="flex items-center gap-1.5"></div>
+          <button id="stage-next-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold disabled:opacity-40">Thẻ tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- Quick Math Reference Table (Section V) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70">
+          <h3 class="text-base font-extrabold text-slate-900">V. Bảng Tổng Hợp Công Thức Toán Học &amp; Tính Chất Bất Biến</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100/80 text-slate-700 text-xs uppercase tracking-wider">
+                <th class="py-3 px-4 font-bold">Phép dời hình</th>
+                <th class="py-3 px-4 font-bold">Ký hiệu &amp; Định nghĩa</th>
+                <th class="py-3 px-4 font-bold">Biểu thức tọa độ (Oxy)</th>
+                <th class="py-3 px-4 font-bold">Tính chất &amp; Ứng dụng</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-bold text-emerald-800">Tịnh tiến<br><span class="text-xs font-normal text-slate-500">(Tổ 1: Carnival)</span></td>
+                <td class="py-3 px-4 font-mono text-xs">T_v(A) = B<br>&lt;=&gt; vector(AB) = vector(v)</td>
+                <td class="py-3 px-4 font-mono text-xs">{ x' = x + a; y' = y + b }<br>v = (a, b)</td>
+                <td class="py-3 px-4 text-xs space-y-1"><div>• Bảo toàn hướng</div><div>• Lưới trượt song song</div><div>• S = S' = 100 cm²</div></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-bold text-indigo-800">Đối xứng trục<br><span class="text-xs font-normal text-slate-500">(Tổ 2: Nhạc Jazz)</span></td>
+                <td class="py-3 px-4 font-mono text-xs">D_d(A) = B<br>&lt;=&gt; d là trung trực AB</td>
+                <td class="py-3 px-4 font-mono text-xs">Trục Oy: { x' = -x; y' = y }<br>Trục Ox: { x' = x; y' = -y }</td>
+                <td class="py-3 px-4 text-xs space-y-1"><div>• Đảo chiều định hướng</div><div>• Hiệu ứng gương soi</div><div>• Tranh đen/trắng đối ngẫu</div></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-bold text-amber-800">Phép quay<br><span class="text-xs font-normal text-slate-500">(Tổ 3: Thổ cẩm)</span></td>
+                <td class="py-3 px-4 font-mono text-xs">Q_(O, α)(A) = B<br>&lt;=&gt; OA = OB &amp; (OA, OB) = α</td>
+                <td class="py-3 px-4 font-mono text-xs">Quay +90° quanh O:<br>{ x' = -y; y' = x }</td>
+                <td class="py-3 px-4 text-xs space-y-1"><div>• Giữ nguyên tâm O</div><div>• Xoay 4 mảnh quanh ngọn lửa</div><div>• Mẫu hoa văn 8 cánh</div></td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-bold text-rose-800">Đối xứng tâm<br><span class="text-xs font-normal text-slate-500">(Tổ 4: Trà &amp; Hoa)</span></td>
+                <td class="py-3 px-4 font-mono text-xs">D_M(A) = B<br>&lt;=&gt; M là trung điểm AB</td>
+                <td class="py-3 px-4 font-mono text-xs">Tâm O: { x' = -x; y' = -y }<br>Tương đương phép quay 180°</td>
+                <td class="py-3 px-4 text-xs space-y-1"><div>• Đảo chiều 180° đối ngẫu</div><div>• Ly rượu lộn đầu thành búp trà</div><div>• Bất biến cự ly d(A, B)</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stage Performance Guidelines (Section VI) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">VI. Hướng Dẫn Tác Phong &amp; Nghệ Thuật Điều Phối Dành Cho Giáo Viên</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">1. Thẻ cầm tay (Cue Cards)</div>
+            <p class="text-slate-600 text-xs leading-relaxed">In tài liệu này hoặc bấm nút <strong>In Thẻ Cầm Tay A6</strong> ở trên để cắt các khung Cue Card thành các tấm thẻ A6 nhỏ cầm tay, kẹp trên bảng mica để dễ dàng tra cứu nhanh trên sân khấu.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">2. Ngôn ngữ cơ thể (Body Language)</div>
+            <p class="text-slate-600 text-xs leading-relaxed">Khi phát biểu định nghĩa toán học <em>'transforms point A into point B'</em>, tay phải chỉ vào người chơi A, tay trái quét một đường dứt khoát sang vị trí B để cả hội trường nhìn thấy sự tương ứng hình học.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">3. Hiệu lệnh dứt khoát (Call to Action)</div>
+            <p class="text-slate-600 text-xs leading-relaxed">Các câu kết thúc bằng tiếng Anh (<em>'Let's jump!'</em>, <em>'Freeze like a mirror!'</em>, <em>'Let's spin!'</em>, <em>'Flip it over!'</em>) cần hô to, dõng dạc kèm theo nụ cười để tạo bầu không khí hào hứng cho học sinh.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">4. Phối hợp với MC Học sinh</div>
+            <p class="text-slate-600 text-xs leading-relaxed">Để học sinh tự tin dẫn dắt không gian lễ hội, giáo viên chỉ xuất hiện với tư cách Cố vấn khoa học, đóng vai trò 'chốt kiến thức' và bảo chứng cho điểm số sáng tạo của từng tổ.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Printable Cue Cards Container (Visible only when printing) -->
+  <div id="print-container" class="hidden print-only p-4"></div>
+
+  <script>
+    // ==================== DATA: EXACT SCRIPT FROM ATTACHED DOCX ====================
+    const CUES = [
+      {
+        id: 'cue-1',
+        section: 'Mục I • Phần 1',
+        shortTitle: 'Chào mừng & Đặt vấn đề STEAM',
+        title: 'PHẦN 1: LỜI CHÀO MỪNG, TUYÊN BỐ CHỨC DANH CỐ VẤN & ĐẶT VẤN ĐỀ STEAM',
+        subtitle: 'Lời mở màn khai mạc & xác lập vai trò Cố vấn Học thuật',
+        time: '00:30 – 03:00',
+        context: 'Khai mạc ngày hội, tạo năng lượng và truyền cảm hứng trước hội đồng sư phạm. Giáo viên đứng trước Cổng hoa Đà Lạt và màn hình LED trung tâm, cầm mic với phong thái tự tin, nụ cười chào đón nồng nhiệt.',
+        formula: '',
+        cta: "Let's welcome our student hosts and four amazing teams to start the journey!",
+        stageTip: 'Giữ nụ cười rạng rỡ, lia ánh mắt bao quát Ban Giám khảo và 4 tổ. Nhấn rõ cụm "Academic Advisor" và "geometric transformations" để khẳng định vai trò Cố vấn Toán học.',
+        sentences: [
+          {
+            en: 'Good morning, everyone!',
+            bo: 'Gút mo-ninh, é-vơ-ri-oăn!',
+            vi: 'Xin chào tất cả mọi người!'
+          },
+          {
+            en: 'I am your math teacher, and today I will be your Academic Advisor.',
+            bo: 'Ai em gio mát ti-chờ, èn tu-đây ai will bi gio A-cờ-đe-míc Ớt-vai-zờ.',
+            vi: 'Thầy/Cô là giáo viên Toán của lớp, và hôm nay sẽ đảm nhiệm vai trò Cố vấn học thuật.'
+          },
+          {
+            en: 'I will help you decode and verify the geometric transformations hidden in every game of our festival.',
+            bo: 'Ai will hép diu đi-côu-đ èn ve-ri-phai đơ gi-ô-me-tríc tren-s-pho-mây-sừn-s hít-đừn in é-vơ-ri gêm ốp ao-ơ phét-xti-vồ.',
+            vi: 'Thầy/Cô sẽ đồng hành cùng các em để giải mã và chuẩn hóa các phép dời hình ẩn chứa trong từng trò chơi ngày hội.'
+          },
+          {
+            en: "Let's welcome our student hosts and four amazing teams to start the journey!",
+            bo: 'Lét-s oen-căm ao-ơ xờ-tiu-đần-t hôu-st-s èn pho ơ-mây-zing tim-s tu xờ-tát đơ giơ-ni!',
+            vi: 'Xin nồng nhiệt chào đón 2 bạn MC cùng 4 đội thi để bắt đầu chương trình!'
+          }
+        ],
+        fullVi: 'Xin chào tất cả mọi người! Thầy/Cô là giáo viên Toán của lớp, và hôm nay sẽ đảm nhiệm vai trò Cố vấn học thuật. Thầy/Cô sẽ đồng hành cùng các em để giải mã và chuẩn hóa các phép dời hình ẩn chứa trong từng trò chơi ngày hội. Xin nồng nhiệt chào đón 2 bạn MC cùng 4 đội thi để bắt đầu chương trình!'
+      },
+      {
+        id: 'cue-2',
+        section: 'Mục I • Phần 2',
+        shortTitle: 'Bàn giao sân khấu cho MC',
+        title: 'PHẦN 2: BÀN GIAO QUYỀN ĐIỀU PHỐI SÂN KHẤU CHO MC HỌC SINH',
+        subtitle: 'Khởi động hội trường, chuyển giao nhịp nhàng sang phần thi của 4 tổ',
+        time: '03:00 – 04:00',
+        context: 'Khởi động hội trường, chuyển giao nhịp nhàng sang phần thi của 4 tổ.',
+        formula: '',
+        cta: "Let's welcome our student hosts and our very first team to the stage!",
+        stageTip: 'Đưa tay mở rộng hướng về phía cánh gà nơi 2 bạn MC học sinh và Tổ 1 chuẩn bị bước ra, kết hợp vỗ tay khích lệ.',
+        sentences: [
+          {
+            en: "Let's welcome our student hosts and our very first team to the stage!",
+            bo: 'Lét-s oen-căm ao-ơ xờ-tiu-đần-t hôu-st-s èn ao-ơ ve-ri phớt-s tim tu đơ xờ-tây-ch!',
+            vi: 'Xin nhiệt liệt chào đón hai bạn MC học sinh và đội thi đầu tiên bước lên sân khấu!'
+          }
+        ],
+        fullVi: 'Xin nhiệt liệt chào đón hai bạn MC học sinh và đội thi đầu tiên bước lên sân khấu!'
+      },
+      {
+        id: 'cue-3',
+        section: 'Mục II • Trạm 1',
+        shortTitle: 'Tổ 1: Phép Tịnh Tiến',
+        title: 'TRẠM 1 (TỔ 1) — PHÉP TỊNH TIẾN (TRANSLATION BY VECTOR)',
+        subtitle: 'Carnival Bờ Hồ Xuân Hương • Trò chơi: Đoàn Tàu Conga Vectơ',
+        time: '05:00 – 10:00',
+        context: 'Học sinh di chuyển theo cặp giữ cự ly dây 50cm trên lưới sàn 4x4.',
+        formula: "T_v(A) = B  <=>  vector(AB) = vector(v)  |  { x' = x + a; y' = y + b }",
+        cta: "Are you ready? Let's jump!",
+        stageTip: 'Khi đọc "transforms point A into point B", tay phải chỉ vào vị trí xuất phát A, tay trái quét thẳng song song sang vị trí B. Hô thật vang "Let\'s jump!" để học sinh bật nhảy đồng loạt.',
+        sentences: [
+          {
+            en: 'A Translation by vector v transforms point A into point B such that vector AB equals vector v.',
+            bo: 'Ơ Tren-s-lây-sừn bai véc-tơ vi tren-s-pho-m-z poi-nt Ây in-tu poi-nt Bi sắt-ch đét véc-tơ Ây-Bi i-quồ-z véc-tơ vi.',
+            vi: 'Phép tịnh tiến theo vectơ v biến điểm A thành điểm B sao cho vectơ AB bằng vectơ v.'
+          },
+          {
+            en: 'Therefore, each player will jump from their starting spot A to the new spot B, so that their movement vector AB perfectly matches our target vector!',
+            bo: 'Đe-pho, ích plây-ơ will dâm-p phờ-rom đe xờ-ta-tinh xờ-pót Ây tu đơ niu xờ-pót Bi, sâu đét đe múv-mừn véc-tơ Ây-Bi pơ-phéc-li mát-ch-iz ao-ơ ta-ghét véc-tơ!',
+            vi: 'Vì vậy, mỗi người chơi sẽ nhảy từ vị trí xuất phát A sang vị trí mới B sao cho vectơ di chuyển AB khớp hoàn toàn với vectơ mục tiêu!'
+          },
+          {
+            en: "Are you ready? Let's jump!",
+            bo: 'A diu re-đi? Lét-s dâm-p!',
+            vi: 'Các em sẵn sàng chưa? Nhảy nào!'
+          }
+        ],
+        fullVi: 'Phép tịnh tiến theo vectơ v biến điểm A thành điểm B sao cho vectơ AB bằng vectơ v. Vì vậy, mỗi người chơi sẽ nhảy từ vị trí xuất phát A sang vị trí mới B sao cho vectơ di chuyển AB khớp hoàn toàn với vectơ mục tiêu! Các em sẵn sàng chưa? Nhảy nào!'
+      },
+      {
+        id: 'cue-4',
+        section: 'Mục II • Trạm 2',
+        shortTitle: 'Tổ 2: Phép Đối Xứng Trục',
+        title: 'TRẠM 2 (TỔ 2) — PHÉP ĐỐI XỨNG TRỤC (AXIAL REFLECTION)',
+        subtitle: 'Lễ Hội Nhạc Jazz Đà Lạt • Trò chơi: Mặt Gương Jazz Đối Ứng / Mirror Freeze Battle',
+        time: '10:00 – 15:00',
+        context: 'Người chơi B phản chiếu ngược chiều hành động của người chơi A qua vạch lụa vàng d.',
+        formula: "D_d(A) = B  <=>  d là đường trung trực của đoạn thẳng AB  |  { x' = -x; y' = y } (qua Oy)",
+        cta: 'Freeze like a mirror!',
+        stageTip: 'Khi nói "perpendicular bisector", dùng hai bàn tay tạo góc vuông 90° dọc theo vạch lụa vàng d. Ngắt nhịp nhẹ trước cụm "Freeze like a mirror!" rồi hô dứt khoát.',
+        sentences: [
+          {
+            en: 'A Reflection across line d transforms point A into point B such that line d is the perpendicular bisector of segment AB.',
+            bo: 'Ơ Ri-fléc-sừn ơ-crót lai đi tren-s-pho-m-z poi-nt Ây in-tu poi-nt Bi sắt-ch đét lai đi iz đơ pơ-pần-đíc-kiu-lơ bai-xéc-tơ ốp xéc-mừn Ây-Bi.',
+            vi: 'Phép đối xứng qua đường thẳng d biến điểm A thành điểm B sao cho đường thẳng d là đường trung trực của đoạn thẳng AB.'
+          },
+          {
+            en: 'Therefore, player B must mirror player A across line d, maintaining the exact same distance and facing perpendicularly to the line!',
+            bo: 'Đe-pho, plây-ơ Bi mắt-s mi-rờ plây-ơ Ây ơ-crót lai đi, men-tên-ninh đi ích-dác sêm đít-x-tần-s èn phây-sinh pơ-pần-đíc-kiu-lơ-li tu đơ lai!',
+            vi: 'Vì vậy, người chơi B phải phản chiếu người chơi A qua đường thẳng d, giữ đúng khoảng cách bằng nhau và vuông góc với đường trục!'
+          },
+          {
+            en: 'Freeze like a mirror!',
+            bo: 'Phờ-ri-z lai-k ơ mi-rờ!',
+            vi: 'Đóng băng như gương soi nào!'
+          }
+        ],
+        fullVi: 'Phép đối xứng qua đường thẳng d biến điểm A thành điểm B sao cho đường thẳng d là đường trung trực của đoạn thẳng AB. Vì vậy, người chơi B phải phản chiếu người chơi A qua đường thẳng d, giữ đúng khoảng cách bằng nhau và vuông góc với đường trục! Đóng băng như gương soi nào!'
+      },
+      {
+        id: 'cue-5',
+        section: 'Mục II • Trạm 3',
+        shortTitle: 'Tổ 3: Phép Quay 90°',
+        title: 'TRẠM 3 (TỔ 3) — PHÉP QUAY 90° (ROTATION AROUND CENTER O)',
+        subtitle: 'Lễ Hội Văn Hóa Thổ Cẩm & Lửa Trại Tây Nguyên • Trò chơi: Vòng Xoay Cồng Chiêng / Com-pa Người',
+        time: '15:00 – 20:00',
+        context: 'Bốn học sinh xoay quanh đống lửa tâm O góc +90 độ ngược chiều kim đồng hồ.',
+        formula: 'Q_(O, alpha)(A) = B  <=>  { OA = OB; (OA, OB) = alpha }  (ở đây alpha = +90 độ)',
+        cta: "Let's spin!",
+        stageTip: 'Chỉ vào tâm đống lửa khi đọc "center O", xoay cổ tay 90° ngược chiều kim đồng hồ khi đọc "ninety degrees". Hô "Let\'s spin!" thật rộn ràng theo nhịp cồng chiêng.',
+        sentences: [
+          {
+            en: 'A Rotation around center O by angle alpha transforms point A into point B such that distance OA equals OB, and angle AOB equals alpha.',
+            bo: 'Ơ Rô-tây-sừn ơ-rao-nd xen-tơ Âu bai eng-gồ an-pha tren-s-pho-m-z poi-nt Ây in-tu poi-nt Bi sắt-ch đét đít-x-tần-s Âu-Ây i-quồ-z Âu-Bi, èn eng-gồ Ây-Âu-Bi i-quồ-z an-pha.',
+            vi: 'Phép quay quanh tâm O góc alpha biến điểm A thành điểm B sao cho độ dài OA bằng OB và góc AOB bằng alpha.'
+          },
+          {
+            en: 'Therefore, the player at spot A will rotate around center O, keeping the radius constant and turning exactly ninety degrees to land on spot B!',
+            bo: 'Đe-pho, đơ plây-ơ ét xờ-pót Ây will rô-tết ơ-rao-nd xen-tơ Âu, kíp-pinh đơ rê-đi-ớt con-x-tần-t èn tơn-ninh ích-dác-li nai-ti đi-gri-z tu len-d on xờ-pót Bi!',
+            vi: 'Vì vậy, người chơi tại vị trí A sẽ xoay quanh tâm O, giữ nguyên khoảng cách bán kính và quay đúng 90 độ để đáp chính xác vào vị trí B!'
+          },
+          {
+            en: "Let's spin!",
+            bo: 'Lét-s xờ-pin!',
+            vi: 'Xoay cùng cồng chiêng nào!'
+          }
+        ],
+        fullVi: 'Phép quay quanh tâm O góc alpha biến điểm A thành điểm B sao cho độ dài OA bằng OB và góc AOB bằng alpha. Vì vậy, người chơi tại vị trí A sẽ xoay quanh tâm O, giữ nguyên khoảng cách bán kính và quay đúng 90 độ để đáp chính xác vào vị trí B! Xoay cùng cồng chiêng nào!'
+      },
+      {
+        id: 'cue-6',
+        section: 'Mục II • Trạm 4',
+        shortTitle: 'Tổ 4: Phép Đối Xứng Tâm',
+        title: 'TRẠM 4 (TỔ 4) — PHÉP ĐỐI XỨNG TÂM (POINT REFLECTION / HALF-TURN)',
+        subtitle: 'Phố Trà, Cà Phê, Rượu Vang & Rau Hoa • Trò chơi: Lưng Tựa Lưng 180° / Đảo Chiều Vị Giác',
+        time: '20:00 – 25:00',
+        context: 'Thẻ bài ly rượu đỏ truyền xuyên tâm M lộn đầu 180 độ thành búp trà xanh.',
+        formula: 'D_M(A) = B  <=>  M là trung điểm của đoạn thẳng AB  <=>  vector(MB) = -vector(MA)',
+        cta: 'Flip it over!',
+        stageTip: 'Đưa tay xuyên thẳng qua trung tâm khi đọc "pass straight through center M", rồi lật bàn tay 180° khi nói "upside down! Flip it over!".',
+        sentences: [
+          {
+            en: 'A Point Reflection across center M transforms point A into point B such that point M is the midpoint of segment AB.',
+            bo: 'Ơ Poi-nt Ri-fléc-sừn ơ-crót xen-tơ Em tren-s-pho-m-z poi-nt Ây in-tu poi-nt Bi sắt-ch đét poi-nt Em iz đơ mít-poi-nt ốp xéc-mừn Ây-Bi.',
+            vi: 'Phép đối xứng tâm M biến điểm A thành điểm B sao cho điểm M là trung điểm của đoạn thẳng AB.'
+          },
+          {
+            en: 'Therefore, the card at position A will pass straight through center M to position B, turning one hundred and eighty degrees upside down!',
+            bo: 'Đe-pho, đơ cạt ét pơ-di-sừn Ây will pát-s xờ-trết th-ru xen-tơ Em tu pơ-di-sừn Bi, tơn-ninh oăn hăn-drợt èn éi-ti đi-gri-z ắp-sai-đao!',
+            vi: 'Vì vậy, thẻ bài từ vị trí A sẽ đi thẳng xuyên qua tâm M sang vị trí B, đồng thời lộn ngược đầu 180 độ!'
+          },
+          {
+            en: 'Flip it over!',
+            bo: 'Phờ-líp ít ô-vơ!',
+            vi: 'Đảo chiều nào!'
+          }
+        ],
+        fullVi: 'Phép đối xứng tâm M biến điểm A thành điểm B sao cho điểm M là trung điểm của đoạn thẳng AB. Vì vậy, thẻ bài từ vị trí A sẽ đi thẳng xuyên qua tâm M sang vị trí B, đồng thời lộn ngược đầu 180 độ! Đảo chiều nào!'
+      },
+      {
+        id: 'cue-7',
+        section: 'Mục III • Triển lãm',
+        shortTitle: 'Nhận xét Tessellation & Nibble',
+        title: 'NHẬN XÉT CHUYÊN MÔN: TÍNH BẤT BIẾN VÀ KỸ THUẬT CẮT GỌT NIBBLE',
+        subtitle: 'Phần Triển lãm Nghệ thuật Tessellation & GeoGebra',
+        time: '35:00 – 38:00',
+        context: 'Sau khi 4 tổ trình chiếu tranh 16:9 và thao tác kéo thả thanh trượt slider trên phần mềm GeoGebra, Giáo viên Cố vấn bước lên nhận xét chuyên môn và khẳng định tính đúng đắn toán học.',
+        formula: "Bảo toàn diện tích (Area strictly preserved):  S = S'  (S equals S-prime)",
+        cta: 'Congratulations!',
+        stageTip: 'Đọc chậm rãi, tự hào ở đoạn "whether you translate, reflect, or rotate" và nhấn dứt khoát vào "S equals S-prime", "zero gaps and zero overlaps".',
+        sentences: [
+          {
+            en: 'Excellent work, teams!',
+            bo: 'Éch-xơ-lừn uốc-k, tim-s!',
+            vi: 'Các đội đã làm việc vô cùng xuất sắc!'
+          },
+          {
+            en: 'As your academic advisor, I am deeply impressed by your mathematical rigor.',
+            bo: 'Ez gio a-cờ-đe-míc ớt-vai-zờ, ai em đíp-li im-pơ-rét-s-t bai gio ma-thơ-ma-ti-cồ ri-gơ.',
+            vi: 'Với vai trò là cố vấn học thuật, Thầy/Cô rất ấn tượng trước tính chính xác toán học của các em.'
+          },
+          {
+            en: 'Through the Nibble technique, you proved that whether you translate, reflect, or rotate, the area of your key tile is strictly preserved: S equals S-prime.',
+            bo: 'Th-ru đơ Níp-bồ téc-x-níc, diu pơ-ru-v-d đét oét-đơ diu tren-s-lết, ri-fléc-t, o rô-tết, đi e-ri-ơ ốp gio ci tai-ồ iz xờ-tríc-li pơ-ri-dớv-d: Ét-s i-quồ-z Ét-s-pơ-raim.',
+            vi: 'Bằng kỹ thuật cắt gọt Nibble, các em đã chứng minh được rằng dù thực hiện tịnh tiến, đối xứng hay quay, diện tích của mảnh chìa khóa luôn được bảo toàn tuyệt đối: S = S\'.'
+          },
+          {
+            en: "By tiling the plane with zero gaps and zero overlaps, you have brought M.C. Escher's genius together with the living spirit of Dalat.",
+            bo: 'Bai tai-linh đơ plên wít di-rô gép-s èn di-rô ô-vơ-lép-s, diu hép bờ-rót Em-Si Éc-xờ-chơ-s di-ni-ớt tu-ghé-đơ wít đơ lív-inh xờ-pi-rịt ốp Đà Lạt.',
+            vi: 'Khi phủ kín mặt phẳng không khe hở, không chồng lấn, các em đã kết nối hoàn hảo thiên tài M.C. Escher với linh hồn sống động của thành phố ngàn hoa Đà Lạt.'
+          },
+          {
+            en: 'Congratulations!',
+            bo: 'Cơn-grét-chu-lây-sừn-s!',
+            vi: 'Chúc mừng tất cả các em!'
+          }
+        ],
+        fullVi: "Các đội đã làm việc vô cùng xuất sắc! Với vai trò là cố vấn học thuật, Thầy/Cô rất ấn tượng trước tính chính xác toán học của các em. Bằng kỹ thuật cắt gọt Nibble, các em đã chứng minh được rằng dù thực hiện tịnh tiến, đối xứng hay quay, diện tích của mảnh chìa khóa luôn được bảo toàn tuyệt đối: S = S'. Khi phủ kín mặt phẳng không khe hở, không chồng lấn, các em đã kết nối hoàn hảo thiên tài M.C. Escher với linh hồn sống động của thành phố ngàn hoa Đà Lạt. Chúc mừng tất cả các em!"
+      },
+      {
+        id: 'cue-8',
+        section: 'Mục IV • Bế mạc',
+        shortTitle: 'Bế mạc & Tinh thần STEAM',
+        title: 'LỜI BẾ MẠC VÀ LAN TỎA TINH THẦN STEAM VÌ CỘNG ĐỒNG',
+        subtitle: "Khép lại tiết học dự án, đấu giá từ thiện 'Áo Ấm Cho Em'",
+        time: '42:00 – 45:00',
+        context: "Toàn bộ 4 bức tranh đan khít canvas được rước lên giá vẽ trung tâm để đấu giá từ thiện 'Áo Ấm Cho Em'. Giáo viên Cố vấn xúc động tổng kết ý nghĩa liên môn và lan tỏa giá trị nhân văn.",
+        formula: '',
+        cta: "Let's give a huge round of applause to all our students today!",
+        stageTip: 'Giọng ấm áp, chậm rãi và giàu cảm xúc ở đoạn "it is rhythm, it is art, and it is the vibrant soul of our beloved Đà Lạt". Kết thúc bằng câu kêu gọi vỗ tay thật nhiệt liệt.',
+        sentences: [
+          {
+            en: 'Thank you, everyone!',
+            bo: 'Thenk kiu, é-vơ-ri-oăn!',
+            vi: 'Cảm ơn tất cả mọi người!'
+          },
+          {
+            en: 'Today, we witnessed that mathematics is not just abstract formulas in textbooks — it is rhythm, it is art, and it is the vibrant soul of our beloved Dalat.',
+            bo: 'Tu-đây, wi wít-nịt-s-t đét ma-thơ-ma-tíc-s iz nót dớt áp-x-trắc phó-miu-lơ-z in tét-s-búc-s — ít iz rí-đầm, ít iz át, èn ít iz đơ vai-brừn sôu ốp ao-ơ bi-lắp-vịt Đà Lạt.',
+            vi: 'Ngày hôm nay, chúng ta đã chứng kiến toán học không chỉ là những công thức khô khan trên trang sách — toán học là nhịp điệu, là nghệ thuật và là hơi thở sống động của thành phố ngàn hoa Đà Lạt.'
+          },
+          {
+            en: 'Through translation, reflection, and rotation, you have connected geometry with human culture and compassion.',
+            bo: 'Th-ru tren-s-lây-sừn, ri-fléc-sừn, èn rô-tây-sừn, diu hép cờ-néc-tịt gi-ô-me-tri wít hiu-mần cắp-chờ èn côm-pa-sừn.',
+            vi: 'Thông qua các phép tịnh tiến, đối xứng và phép quay, các em đã gắn kết hình học với văn hóa và tình yêu thương con người.'
+          },
+          {
+            en: "Let's give a huge round of applause to all our students today!",
+            bo: 'Lét-s gív ơ hiu-ch rao-nd ốp ắp-plo-z tu o ao-ơ xờ-tiu-đần-s tu-đây!',
+            vi: 'Xin một tràng pháo tay thật lớn chúc mừng tất cả các em học sinh ngày hôm nay!'
+          }
+        ],
+        fullVi: 'Cảm ơn tất cả mọi người! Ngày hôm nay, chúng ta đã chứng kiến toán học không chỉ là những công thức khô khan trên trang sách — toán học là nhịp điệu, là nghệ thuật và là hơi thở sống động của thành phố ngàn hoa Đà Lạt. Thông qua các phép tịnh tiến, đối xứng và phép quay, các em đã gắn kết hình học với văn hóa và tình yêu thương con người. Xin một tràng pháo tay thật lớn chúc mừng tất cả các em học sinh ngày hôm nay!'
+      }
+    ];
+
+    // ==================== DATA: 28 KEY VOCABULARY & MATH TERMS ====================
+    const VOCAB = [
+      { word: 'Academic Advisor', ipa: '/ˌæk.əˈdem.ɪk ədˈvaɪ.zər/', bo: 'A-cờ-đe-míc Ớt-vai-zờ', vi: 'Cố vấn học thuật', cat: 'opening' },
+      { word: 'decode', ipa: '/diːˈkoʊd/', bo: 'đi-côu-đ', vi: 'giải mã', cat: 'opening' },
+      { word: 'verify', ipa: '/ˈver.ə.faɪ/', bo: 've-ri-phai', vi: 'xác minh, chuẩn hóa', cat: 'opening' },
+      { word: 'geometric', ipa: '/ˌdʒiː.əˈmet.rɪk/', bo: 'gi-ô-me-tríc', vi: 'thuộc về hình học', cat: 'math' },
+      { word: 'transformations', ipa: '/ˌtræns.fərˈmeɪ.ʃənz/', bo: 'tren-s-pho-mây-sừn-s', vi: 'các phép biến hình / dời hình', cat: 'math' },
+      { word: 'festival', ipa: '/ˈfes.tə.vəl/', bo: 'phét-xti-vồ', vi: 'lễ hội, ngày hội', cat: 'opening' },
+      { word: 'student hosts', ipa: '/ˈstuː.dənt hoʊsts/', bo: 'xờ-tiu-đần-t hôu-st-s', vi: 'các bạn MC học sinh', cat: 'opening' },
+      { word: 'Translation', ipa: '/trænsˈleɪ.ʃən/', bo: 'Tren-s-lây-sừn', vi: 'Phép tịnh tiến', cat: 'math' },
+      { word: 'vector', ipa: '/ˈvek.tər/', bo: 'véc-tơ', vi: 'vectơ', cat: 'math' },
+      { word: 'transforms', ipa: '/trænsˈfɔːrmz/', bo: 'tren-s-pho-m-z', vi: 'biến (điểm A thành B)', cat: 'math' },
+      { word: 'equals', ipa: '/ˈiː.kwəlz/', bo: 'i-quồ-z', vi: 'bằng (toán học)', cat: 'math' },
+      { word: 'Reflection', ipa: '/rɪˈflek.ʃən/', bo: 'Ri-fléc-sừn', vi: 'Phép đối xứng', cat: 'math' },
+      { word: 'perpendicular', ipa: '/ˌpɜːr.pənˈdɪk.jə.lər/', bo: 'pơ-pần-đíc-kiu-lơ', vi: 'vuông góc', cat: 'math' },
+      { word: 'bisector', ipa: '/ˈbaɪ.sek.tər/', bo: 'bai-xéc-tơ', vi: 'đường phân giác / trung trực', cat: 'math' },
+      { word: 'segment', ipa: '/ˈseɡ.mənt/', bo: 'xéc-mừn', vi: 'đoạn thẳng', cat: 'math' },
+      { word: 'maintaining', ipa: '/meɪnˈteɪ.nɪŋ/', bo: 'men-tên-ninh', vi: 'duy trì, giữ nguyên', cat: 'math' },
+      { word: 'Rotation', ipa: '/roʊˈteɪ.ʃən/', bo: 'Rô-tây-sừn', vi: 'Phép quay', cat: 'math' },
+      { word: 'radius', ipa: '/ˈreɪ.di.əs/', bo: 'rê-đi-ớt', vi: 'bán kính', cat: 'math' },
+      { word: 'constant', ipa: '/ˈkɑːn.stənt/', bo: 'con-x-tần-t', vi: 'không đổi, hằng số', cat: 'math' },
+      { word: 'midpoint', ipa: '/ˈmɪd.pɔɪnt/', bo: 'mít-poi-nt', vi: 'trung điểm', cat: 'math' },
+      { word: 'mathematical rigor', ipa: '/ˌmæθ.əˈmæt.ɪ.kəl ˈrɪɡ.ər/', bo: 'ma-thơ-ma-ti-cồ ri-gơ', vi: 'tính chặt chẽ, chính xác toán học', cat: 'exhibition' },
+      { word: 'Nibble technique', ipa: '/ˈnɪb.əl tekˈniːk/', bo: 'Níp-bồ téc-x-níc', vi: 'kỹ thuật cắt gọt Nibble', cat: 'exhibition' },
+      { word: 'strictly preserved', ipa: '/ˈstrɪkt.li prɪˈzɜːrvd/', bo: 'xờ-tríc-li pơ-ri-dớv-d', vi: 'được bảo toàn tuyệt đối', cat: 'exhibition' },
+      { word: 'overlaps', ipa: '/ˌoʊ.vərˈlæps/', bo: 'ô-vơ-lép-s', vi: 'sự chồng lấn', cat: 'exhibition' },
+      { word: 'abstract formulas', ipa: '/ˈæb.strækt ˈfɔːr.mjə.ləz/', bo: 'áp-x-trắc phó-miu-lơ-z', vi: 'những công thức trừu tượng', cat: 'exhibition' },
+      { word: 'rhythm', ipa: '/ˈrɪð.əm/', bo: 'rí-đầm', vi: 'nhịp điệu', cat: 'exhibition' },
+      { word: 'compassion', ipa: '/kəmˈpæʃ.ən/', bo: 'côm-pa-sừn', vi: 'lòng nhân ái, tình yêu thương', cat: 'exhibition' },
+      { word: 'Freeze like a mirror!', ipa: '/friːz laɪk ə ˈmɪr.ər/', bo: 'Phờ-ri-z lai-k ơ mi-rờ!', vi: 'Đóng băng như gương soi nào!', cat: 'cta' }
+    ];
+
+    // Quick word lookup map (lowercase single word -> vocab info)
+    const WORD_MAP = {};
+    VOCAB.forEach(item => {
+      item.word.toLowerCase().replace(/[^a-z\s-]/g, '').split(/\s+/).forEach(tok => {
+        if (tok.length > 2 && !WORD_MAP[tok]) {
+          WORD_MAP[tok] = item;
+        }
+      });
+    });
+
+    // ==================== APP STATE ====================
+    const state = {
+      activeTab: 'studio',
+      activeCueIdx: 0,
+      stageCueIdx: 0,
+      showPhonetics: true,
+      showVi: true,
+      stageShowPhonetics: true,
+      fontSizeLevel: 1, // 0: small, 1: base, 2: large, 3: xl
+      rate: 0.8,
+      selectedVoiceURI: '',
+      voices: [],
+      mastered: {},
+      vocabCat: 'all',
+      vocabQuery: '',
+      // Audio & shadowing state
+      isSpeaking: false,
+      speakingSentenceIdx: -1,
+      loopSentenceIdx: -1,
+      shadowActive: false,
+      shadowTimer: null,
+      // Speech recognition state
+      recognition: null,
+      isListening: false,
+      // Stage timer state
+      timerSeconds: 0,
+      timerInterval: null,
+      // Word tip
+      lastClickedWord: ''
+    };
+
+    // Load saved progress safely
+    try {
+      const saved = localStorage.getItem('steam_speech_mastered_v1');
+      if (saved) state.mastered = JSON.parse(saved);
+    } catch (e) {}
+
+    function saveMastered() {
+      try {
+        localStorage.setItem('steam_speech_mastered_v1', JSON.stringify(state.mastered));
+      } catch (e) {}
+    }
+
+    // ==================== TOAST HELPER ====================
+    let toastTimeout = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      icon.textContent = type === 'warn' ? '!' : '✓';
+      icon.className = type === 'warn' ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold';
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // ==================== SPEECH SYNTHESIS (TTS) ====================
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const all = window.speechSynthesis.getVoices();
+      const enVoices = all.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      state.voices = enVoices.length ? enVoices : all;
+
+      const sel = document.getElementById('voice-select');
+      sel.innerHTML = '';
+      if (!state.voices.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Giọng mặc định trình duyệt (en-US)';
+        sel.appendChild(opt);
+        return;
+      }
+
+      // Prefer Google US English / Microsoft Natural / en-US
+      let defaultVoice = state.voices.find(v => /google us english/i.test(v.name))
+        || state.voices.find(v => /natural|aria|jenny|samantha/i.test(v.name) && v.lang.startsWith('en'))
+        || state.voices.find(v => v.lang === 'en-US')
+        || state.voices[0];
+
+      state.voices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+
+      if (!state.selectedVoiceURI && defaultVoice) {
+        state.selectedVoiceURI = defaultVoice.voiceURI;
+      }
+      sel.value = state.selectedVoiceURI;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function setSpeakingUI(active, label = 'Đang đọc mẫu...') {
+      state.isSpeaking = active;
+      const status = document.getElementById('speaking-status');
+      const statusText = document.getElementById('speaking-status-text');
+      const stopBtn = document.getElementById('global-stop-btn');
+      if (active) {
+        status.classList.remove('hidden');
+        status.classList.add('flex');
+        statusText.textContent = label;
+        stopBtn.disabled = false;
+      } else {
+        status.classList.add('hidden');
+        status.classList.remove('flex');
+        stopBtn.disabled = true;
+      }
+    }
+
+    function stopAllAudio() {
+      state.shadowActive = false;
+      state.loopSentenceIdx = -1;
+      state.speakingSentenceIdx = -1;
+      clearInterval(state.shadowTimer);
+      document.getElementById('shadow-banner').classList.add('hidden');
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      setSpeakingUI(false);
+      updateSentenceHighlight();
+    }
+
+    function speakText(text, customRate = null, onEnd = null, label = 'Đang đọc mẫu...') {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt hiện tại chưa hỗ trợ đọc giọng nói tự động.', 'warn');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = customRate || state.rate;
+      const chosen = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
+      if (chosen) utter.voice = chosen;
+
+      utter.onstart = () => setSpeakingUI(true, label);
+      utter.onend = () => {
+        if (onEnd) {
+          onEnd();
+        } else {
+          setSpeakingUI(false);
+        }
+      };
+      utter.onerror = () => {
+        setSpeakingUI(false);
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playSingleSentence(idx, loop = false) {
+      const cue = CUES[state.activeCueIdx];
+      const sent = cue.sentences[idx];
+      if (!sent) return;
+      stopAllAudio();
+      state.speakingSentenceIdx = idx;
+      state.loopSentenceIdx = loop ? idx : -1;
+      updateSentenceHighlight();
+
+      const run = () => {
+        if (state.speakingSentenceIdx !== idx) return;
+        speakText(sent.en, state.rate, () => {
+          if (state.loopSentenceIdx === idx) {
+            state.shadowTimer = setTimeout(run, 1200);
+          } else {
+            state.speakingSentenceIdx = -1;
+            setSpeakingUI(false);
+            updateSentenceHighlight();
+          }
+        }, loop ? `Đang lặp câu ${idx + 1}...` : `Đang đọc câu ${idx + 1}...`);
+      };
+      run();
+    }
+
+    function playFullCue(cueIdx = state.activeCueIdx) {
+      const cue = CUES[cueIdx];
+      stopAllAudio();
+      let i = 0;
+      function next() {
+        if (i >= cue.sentences.length) {
+          state.speakingSentenceIdx = -1;
+          setSpeakingUI(false);
+          updateSentenceHighlight();
+          return;
+        }
+        state.speakingSentenceIdx = i;
+        updateSentenceHighlight();
+        const curIdx = i;
+        speakText(cue.sentences[i].en, state.rate, () => {
+          if (state.speakingSentenceIdx !== curIdx) return;
+          i++;
+          next();
+        }, `Đang đọc câu ${i + 1}/${cue.sentences.length}...`);
+      }
+      next();
+    }
+
+    function startShadowingMode() {
+      const cue = CUES[state.activeCueIdx];
+      stopAllAudio();
+      state.shadowActive = true;
+      const banner = document.getElementById('shadow-banner');
+      const bannerText = document.getElementById('shadow-banner-text');
+      const countdownEl = document.getElementById('shadow-countdown');
+      banner.classList.remove('hidden');
+
+      let i = 0;
+      function runSentence() {
+        if (!state.shadowActive) return;
+        if (i >= cue.sentences.length) {
+          stopAllAudio();
+          showToast('Hoàn thành vòng đọc đuổi! Rất tốt.');
+          return;
+        }
+        state.speakingSentenceIdx = i;
+        updateSentenceHighlight(false);
+        bannerText.textContent = `Câu ${i + 1}/${cue.sentences.length}: Nghe máy đọc mẫu...`;
+        countdownEl.textContent = '';
+
+        const curIdx = i;
+        const wordCount = cue.sentences[i].en.split(/\s+/).length;
+        const pauseSec = Math.max(4, Math.min(10, Math.ceil(wordCount * 0.45)));
+
+        speakText(cue.sentences[i].en, state.rate, () => {
+          if (!state.shadowActive || state.speakingSentenceIdx !== curIdx) return;
+          let remain = pauseSec;
+          bannerText.textContent = `Đến lượt Thầy/Cô đọc to câu ${i + 1}!`;
+          countdownEl.textContent = `${remain}s`;
+          updateSentenceHighlight(true);
+
+          clearInterval(state.shadowTimer);
+          state.shadowTimer = setInterval(() => {
+            if (!state.shadowActive) {
+              clearInterval(state.shadowTimer);
+              return;
+            }
+            remain--;
+            if (remain <= 0) {
+              clearInterval(state.shadowTimer);
+              i++;
+              runSentence();
+            } else {
+              countdownEl.textContent = `${remain}s`;
+            }
+          }, 1000);
+        }, `Đọc đuổi câu ${i + 1}/${cue.sentences.length}`);
+      }
+      runSentence();
+    }
+
+    function updateSentenceHighlight(isShadowWait = false) {
+      document.querySelectorAll('.sentence-card').forEach((card, idx) => {
+        card.classList.remove('speaking', 'shadow-wait');
+        if (idx === state.speakingSentenceIdx) {
+          card.classList.add(isShadowWait ? 'shadow-wait' : 'speaking');
+        }
+      });
+      document.querySelectorAll('.loop-sent-btn').forEach((btn, idx) => {
+        const active = state.loopSentenceIdx === idx;
+        btn.className = active
+          ? 'loop-sent-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-white transition-colors'
+          : 'loop-sent-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors';
+        btn.textContent = active ? 'Đang lặp' : 'Lặp câu';
+      });
+    }
+
+    // ==================== SPEECH RECOGNITION (MIC PRACTICE) ====================
+    function toggleMicPractice() {
+      const panel = document.getElementById('mic-panel');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRec) {
+        panel.classList.remove('hidden');
+        document.getElementById('mic-status').textContent = 'Trình duyệt không hỗ trợ nhận diện giọng nói';
+        document.getElementById('mic-transcript').textContent = 'Hãy mở tệp HTML này bằng Google Chrome hoặc Microsoft Edge để dùng micro kiểm tra phát âm, hoặc dùng nút "Đọc đuổi (Shadowing)" hoạt động trên mọi trình duyệt.';
+        showToast('Hãy mở bằng Chrome/Edge để dùng Micro kiểm tra giọng đọc.', 'warn');
+        return;
+      }
+
+      if (state.isListening && state.recognition) {
+        state.recognition.stop();
+        return;
+      }
+
+      stopAllAudio();
+      panel.classList.remove('hidden');
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.continuous = true;
+      rec.interimResults = true;
+      state.recognition = rec;
+
+      const statusEl = document.getElementById('mic-status');
+      const pulseEl = document.getElementById('mic-pulse');
+      const transcriptEl = document.getElementById('mic-transcript');
+      const diffEl = document.getElementById('mic-word-diff');
+      const scoreBadge = document.getElementById('mic-score-badge');
+      const btnLabel = document.getElementById('mic-btn-label');
+
+      let finalTranscript = '';
+
+      rec.onstart = () => {
+        state.isListening = true;
+        statusEl.textContent = 'Đang nghe... Hãy đọc to đoạn Tiếng Anh';
+        pulseEl.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+        btnLabel.textContent = 'Dừng thu âm';
+        transcriptEl.textContent = 'Đang lắng nghe giọng đọc của Thầy/Cô...';
+        diffEl.classList.add('hidden');
+        scoreBadge.classList.add('hidden');
+      };
+
+      rec.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += t + ' ';
+          } else {
+            interim += t;
+          }
+        }
+        const combined = (finalTranscript + interim).trim();
+        transcriptEl.textContent = combined || 'Đang lắng nghe...';
+        if (combined) evaluatePronunciation(combined);
+      };
+
+      rec.onerror = (event) => {
+        state.isListening = false;
+        pulseEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        btnLabel.textContent = 'Kiểm tra giọng đọc';
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          statusEl.textContent = 'Chưa được cấp quyền Micro';
+          transcriptEl.textContent = 'Trình duyệt hoặc khung xem trước đang chặn Micro. Thầy/Cô hãy tải tệp HTML về máy và mở trực tiếp bằng Chrome để chấm điểm giọng đọc, hoặc dùng chế độ "Đọc đuổi (Shadowing)" ngay tại đây.';
+        } else {
+          statusEl.textContent = 'Đã dừng thu âm (' + event.error + ')';
+        }
+      };
+
+      rec.onend = () => {
+        state.isListening = false;
+        pulseEl.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500';
+        btnLabel.textContent = 'Kiểm tra giọng đọc';
+        if (finalTranscript.trim()) {
+          statusEl.textContent = 'Đã hoàn tất đối chiếu phát âm';
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        showToast('Không thể khởi động Micro trong khung xem trước này.', 'warn');
+      }
+    }
+
+    function evaluatePronunciation(spokenText) {
+      const cue = CUES[state.activeCueIdx];
+      const targetFull = cue.sentences.map(s => s.en).join(' ');
+      const spokenWords = new Set(
+        spokenText.toLowerCase().replace(/[^a-z0-9'\s]/g, '').split(/\s+/).filter(Boolean)
+      );
+
+      const targetTokens = targetFull.split(/\s+/);
+      let matchedCount = 0;
+      const htmlTokens = targetTokens.map(raw => {
+        const clean = raw.toLowerCase().replace(/[^a-z0-9']/g, '');
+        if (!clean) return raw;
+        if (spokenWords.has(clean)) {
+          matchedCount++;
+          return `<span class="inline-block px-1 rounded bg-emerald-100 text-emerald-800 font-semibold">${raw}</span>`;
+        }
+        return `<span class="inline-block px-1 rounded bg-rose-50 text-rose-700">${raw}</span>`;
+      });
+
+      const total = Math.max(1, targetTokens.length);
+      const pct = Math.round((matchedCount / total) * 100);
+      const diffEl = document.getElementById('mic-word-diff');
+      const scoreBadge = document.getElementById('mic-score-badge');
+      diffEl.innerHTML = `<div class="text-xs font-semibold text-slate-500 mb-1.5">Đối chiếu từng từ (Xanh = khớp, Đỏ = cần đọc rõ hơn):</div><div class="flex flex-wrap gap-1">${htmlTokens.join(' ')}</div>`;
+      diffEl.classList.remove('hidden');
+      scoreBadge.textContent = `Khớp ${pct}% (${matchedCount}/${total} từ)`;
+      scoreBadge.classList.remove('hidden');
+    }
+
+    // ==================== RENDER: STUDIO VIEW ====================
+    function renderCueList() {
+      const container = document.getElementById('cue-list');
+      container.innerHTML = '';
+      let masteredCount = 0;
+
+      CUES.forEach((cue, idx) => {
+        const isDone = !!state.mastered[cue.id];
+        if (isDone) masteredCount++;
+        const isActive = idx === state.activeCueIdx;
+
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-4 py-3.5 transition-colors flex items-start gap-3 ${
+          isActive ? 'bg-emerald-50/90 border-l-4 border-emerald-600' : 'hover:bg-slate-50 border-l-4 border-transparent'
+        }`;
+        btn.innerHTML = `
+          <div class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
+            isDone ? 'bg-emerald-600 text-white' : isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'
+          }">
+            ${isDone ? '✓' : idx + 1}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wide ${isActive ? 'text-emerald-700' : 'text-slate-400'}">${cue.section}</span>
+              <span class="text-[11px] font-mono text-slate-400">${cue.time}</span>
+            </div>
+            <div class="text-sm font-semibold ${isActive ? 'text-slate-900' : 'text-slate-700'} truncate mt-0.5">${cue.shortTitle}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          stopAllAudio();
+          state.activeCueIdx = idx;
+          renderCueList();
+          renderActiveCue();
+        });
+        container.appendChild(btn);
+      });
+
+      const pct = Math.round((masteredCount / CUES.length) * 100);
+      document.getElementById('sidebar-progress-bar').style.width = `${pct}%`;
+      document.getElementById('header-progress-text').textContent = `${masteredCount}/${CUES.length}`;
+    }
+
+    function tokenizeSentenceHTML(sentenceText) {
+      return sentenceText.split(/(\s+)/).map(part => {
+        if (/^\s+$/.test(part)) return part;
+        const clean = part.toLowerCase().replace(/[^a-z-]/g, '');
+        const isKey = !!WORD_MAP[clean];
+        return `<span class="word-token ${isKey ? 'word-key' : ''}" data-word="${part.replace(/"/g, '&quot;')}">${part}</span>`;
+      }).join('');
+    }
+
+    function renderActiveCue() {
+      const cue = CUES[state.activeCueIdx];
+      document.getElementById('cue-section-badge').textContent = cue.section;
+      document.getElementById('cue-time-badge').textContent = `Phút ${cue.time}`;
+      document.getElementById('cue-title').textContent = cue.title;
+      document.getElementById('cue-subtitle').textContent = cue.subtitle;
+      document.getElementById('cue-context').textContent = cue.context;
+
+      // Formula box
+      const formulaBox = document.getElementById('cue-formula-box');
+      if (cue.formula) {
+        formulaBox.classList.remove('hidden');
+        document.getElementById('cue-formula-text').textContent = cue.formula;
+      } else {
+        formulaBox.classList.add('hidden');
+      }
+
+      // Mastered button
+      const isDone = !!state.mastered[cue.id];
+      const mBtn = document.getElementById('toggle-mastered-btn');
+      const mLabel = document.getElementById('mastered-btn-label');
+      if (isDone) {
+        mBtn.className = 'px-3.5 py-2 rounded-xl border border-emerald-600 bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0';
+        mLabel.textContent = 'Đã luyện thuộc';
+      } else {
+        mBtn.className = 'px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0';
+        mLabel.textContent = 'Đánh dấu đã thuộc';
+      }
+
+      // CTA & Stage tip
+      const ctaBox = document.getElementById('cta-box');
+      const ctaBtn = document.getElementById('play-cta-btn');
+      if (cue.cta) {
+        ctaBox.classList.remove('hidden');
+        ctaBtn.classList.remove('hidden');
+        document.getElementById('cta-text').textContent = `"${cue.cta}"`;
+      } else {
+        ctaBox.classList.add('hidden');
+        ctaBtn.classList.add('hidden');
+      }
+      document.getElementById('cue-stage-tip').textContent = cue.stageTip;
+
+      // Full VI
+      document.getElementById('cue-full-vi').textContent = cue.fullVi;
+      document.getElementById('full-vi-card').classList.toggle('hidden', !state.showVi);
+
+      // Font size classes
+      const enSizeClasses = ['text-base', 'text-lg sm:text-xl', 'text-xl sm:text-2xl', 'text-2xl sm:text-3xl'];
+      const boSizeClasses = ['text-xs sm:text-sm', 'text-sm sm:text-base', 'text-base sm:text-lg', 'text-lg sm:text-xl'];
+      const enSize = enSizeClasses[state.fontSizeLevel];
+      const boSize = boSizeClasses[state.fontSizeLevel];
+
+      // Sentences
+      const container = document.getElementById('sentences-container');
+      container.innerHTML = '';
+      document.getElementById('sentence-count-label').textContent = `${cue.sentences.length} câu`;
+
+      cue.sentences.forEach((sent, idx) => {
+        const card = document.createElement('div');
+        card.className = 'sentence-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-2.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">Câu ${idx + 1}</span>
+            <div class="flex items-center gap-1.5">
+              <button data-play-sent="${idx}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold flex items-center gap-1 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Nghe câu
+              </button>
+              <button data-loop-sent="${idx}" class="loop-sent-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors">
+                Lặp câu
+              </button>
+            </div>
+          </div>
+          <p class="${enSize} font-bold text-slate-900 leading-relaxed">${tokenizeSentenceHTML(sent.en)}</p>
+          ${state.showPhonetics ? `<p class="${boSize} text-amber-800 bg-amber-50/80 border border-amber-200/70 rounded-xl px-3.5 py-2 mt-2.5 font-medium leading-relaxed"><span class="text-xs font-bold uppercase text-amber-700 mr-1.5">Đọc bồi:</span>${sent.bo}</p>` : ''}
+          ${state.showVi ? `<p class="text-sm text-slate-600 mt-2 leading-relaxed"><span class="font-semibold text-blue-700">Nghĩa:</span> ${sent.vi}</p>` : ''}
+        `;
+        container.appendChild(card);
+      });
+
+      // Attach listeners inside sentences container
+      container.querySelectorAll('[data-play-sent]').forEach(btn => {
+        btn.addEventListener('click', () => playSingleSentence(Number(btn.dataset.playSent), false));
+      });
+      container.querySelectorAll('[data-loop-sent]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.loopSent);
+          if (state.loopSentenceIdx === idx) {
+            stopAllAudio();
+          } else {
+            playSingleSentence(idx, true);
+          }
+        });
+      });
+      container.querySelectorAll('.word-token').forEach(tok => {
+        tok.addEventListener('click', () => handleWordClick(tok));
+      });
+
+      // Pager
+      document.getElementById('prev-cue-btn').disabled = state.activeCueIdx === 0;
+      document.getElementById('next-cue-btn').disabled = state.activeCueIdx === CUES.length - 1;
+      document.getElementById('cue-pager-label').textContent = `Phần ${state.activeCueIdx + 1} / ${CUES.length}`;
+
+      // Hide word tip & mic diff when switching cue
+      document.getElementById('mic-word-diff').classList.add('hidden');
+      document.getElementById('mic-score-badge').classList.add('hidden');
+    }
+
+    function handleWordClick(el) {
+      const rawWord = el.dataset.word;
+      const clean = rawWord.replace(/[^a-zA-Z0-9'-]/g, '');
+      if (!clean) return;
+      state.lastClickedWord = clean;
+
+      document.querySelectorAll('.word-token.word-active').forEach(w => w.classList.remove('word-active'));
+      el.classList.add('word-active');
+
+      const info = WORD_MAP[clean.toLowerCase()];
+      const bar = document.getElementById('word-tip-bar');
+      bar.classList.remove('hidden');
+      document.getElementById('word-tip-word').textContent = info ? info.word : clean;
+      document.getElementById('word-tip-ipa').textContent = info ? info.ipa : '';
+      document.getElementById('word-tip-bo').textContent = info ? `Đọc: ${info.bo}` : 'Bấm "Nghe chậm" để nghe rõ từng âm';
+      document.getElementById('word-tip-vi').textContent = info ? `— ${info.vi}` : '';
+
+      speakText(info ? info.word : clean, Math.min(state.rate, 0.8), null, `Đọc từ: ${clean}`);
+    }
+
+    // ==================== RENDER: VOCAB VIEW ====================
+    function renderVocab() {
+      const grid = document.getElementById('vocab-grid');
+      const q = state.vocabQuery.trim().toLowerCase();
+      const filtered = VOCAB.filter(v => {
+        const matchCat = state.vocabCat === 'all' || v.cat === state.vocabCat;
+        const matchQ = !q || v.word.toLowerCase().includes(q) || v.vi.toLowerCase().includes(q) || v.bo.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = '';
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 text-sm bg-white rounded-2xl border border-slate-200">Không tìm thấy thuật ngữ phù hợp.</div>';
+        return;
+      }
+
+      const catLabels = {
+        opening: 'Khai mạc',
+        math: 'Toán học',
+        exhibition: 'Triển lãm & Bế mạc',
+        cta: 'Hiệu lệnh'
+      };
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-emerald-300 transition-all flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">${item.word}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">${catLabels[item.cat] || ''}</span>
+            </div>
+            <div class="text-xs font-mono text-indigo-700 mt-1">${item.ipa}</div>
+            <div class="mt-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5">
+              Đọc bồi: ${item.bo}
+            </div>
+            <div class="mt-2 text-sm text-slate-600">${item.vi}</div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <button data-speak-normal="${item.word.replace(/"/g, '&quot;')}" class="flex-1 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors">
+              Nghe chuẩn
+            </button>
+            <button data-speak-slow="${item.word.replace(/"/g, '&quot;')}" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+              Nghe chậm (0.6x)
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('[data-speak-normal]').forEach(btn => {
+        btn.addEventListener('click', () => speakText(btn.dataset.speakNormal, 0.9, null, `Đọc: ${btn.dataset.speakNormal}`));
+      });
+      grid.querySelectorAll('[data-speak-slow]').forEach(btn => {
+        btn.addEventListener('click', () => speakText(btn.dataset.speakSlow, 0.6, null, `Đọc chậm: ${btn.dataset.speakSlow}`));
+      });
+    }
+
+    // ==================== RENDER: STAGE / TELEPROMPTER VIEW ====================
+    function renderStageCard() {
+      const cue = CUES[state.stageCueIdx];
+      document.getElementById('stage-title').textContent = `${state.stageCueIdx + 1}/${CUES.length} — ${cue.title}`;
+      document.getElementById('stage-time').textContent = `${cue.section} • Phút ${cue.time}`;
+
+      const fEl = document.getElementById('stage-formula');
+      if (cue.formula) {
+        fEl.classList.remove('hidden');
+        fEl.textContent = `Công thức: ${cue.formula}`;
+      } else {
+        fEl.classList.add('hidden');
+      }
+
+      document.getElementById('stage-en').textContent = cue.sentences.map(s => s.en).join(' ');
+      const phEl = document.getElementById('stage-phonetics');
+      phEl.textContent = cue.sentences.map(s => s.bo).join(' ');
+      phEl.classList.toggle('hidden', !state.stageShowPhonetics);
+      document.getElementById('stage-vi').textContent = cue.fullVi;
+
+      document.getElementById('stage-prev-btn').disabled = state.stageCueIdx === 0;
+      document.getElementById('stage-next-btn').disabled = state.stageCueIdx === CUES.length - 1;
+
+      const dots = document.getElementById('stage-dots');
+      dots.innerHTML = '';
+      CUES.forEach((c, idx) => {
+        const d = document.createElement('button');
+        d.className = `w-2.5 h-2.5 rounded-full transition-all ${idx === state.stageCueIdx ? 'bg-emerald-400 w-6' : 'bg-slate-600 hover:bg-slate-500'}`;
+        d.title = c.shortTitle;
+        d.addEventListener('click', () => {
+          state.stageCueIdx = idx;
+          renderStageCard();
+        });
+        dots.appendChild(d);
+      });
+    }
+
+    function buildPrintableCards() {
+      const pc = document.getElementById('print-container');
+      pc.innerHTML = `
+        <div class="mb-4 pb-2 border-b-2 border-slate-800">
+          <h1 class="text-lg font-bold">THẺ CẦM TAY CUE CARDS — STEAM FESTIVAL 2026 (LỚP 11A4)</h1>
+          <p class="text-xs text-slate-600">Trường THPT Phan Chu Trinh (Cư Jút, Đắk Nông) • Dự án Phép Dời Hình &amp; Lễ Hội Hoa Đà Lạt</p>
+        </div>
+        ${CUES.map((c, i) => `
+          <div class="print-card">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#0f766e;margin-bottom:4px;">
+              <span>THẺ ${i + 1}: ${c.section}</span>
+              <span>PHÚT ${c.time}</span>
+            </div>
+            <div style="font-size:13px;font-weight:800;margin-bottom:6px;">${c.title}</div>
+            ${c.formula ? `<div style="font-family:monospace;font-size:11px;background:#fff1f2;padding:4px 8px;border-radius:4px;margin-bottom:6px;">${c.formula}</div>` : ''}
+            <div style="font-size:13px;font-weight:700;line-height:1.45;margin-bottom:6px;">${c.sentences.map(s => s.en).join(' ')}</div>
+            <div style="font-size:12px;color:#92400e;background:#fffbeb;padding:6px 8px;border-radius:4px;line-height:1.45;margin-bottom:6px;"><strong>Đọc bồi:</strong> ${c.sentences.map(s => s.bo).join(' ')}</div>
+            <div style="font-size:11px;color:#334155;line-height:1.4;"><strong>Nghĩa:</strong> ${c.fullVi}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.getElementById('view-studio').classList.toggle('hidden', tabName !== 'studio');
+      document.getElementById('view-vocab').classList.toggle('hidden', tabName !== 'vocab');
+      document.getElementById('view-stage').classList.toggle('hidden', tabName !== 'stage');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        if (btn.closest('#mobile-nav')) {
+          btn.className = isCurrent
+            ? 'tab-btn flex-1 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
+            : 'tab-btn flex-1 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+        } else {
+          btn.className = isCurrent
+            ? 'tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm'
+            : 'tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      if (tabName === 'vocab') renderVocab();
+      if (tabName === 'stage') renderStageCard();
+    }
+
+    // ==================== STAGE TIMER ====================
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+          document.getElementById('mobile-nav').classList.add('hidden');
+        });
+      });
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-nav').classList.toggle('hidden');
+      });
+
+      // Voice & Speed controls
+      document.getElementById('voice-select').addEventListener('change', (e) => {
+        state.selectedVoiceURI = e.target.value;
+        showToast('Đã đổi giọng đọc mẫu.');
+      });
+
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rate = parseFloat(btn.dataset.rate);
+          document.querySelectorAll('.rate-btn').forEach(b => {
+            b.className = b === btn
+              ? 'rate-btn px-2 py-1 text-xs rounded-md bg-emerald-600 text-white font-semibold'
+              : 'rate-btn px-2 py-1 text-xs rounded-md text-slate-300 hover:text-white';
+          });
+        });
+      });
+
+      document.getElementById('global-stop-btn').addEventListener('click', stopAllAudio);
+
+      // Studio main actions
+      document.getElementById('play-all-btn').addEventListener('click', () => playFullCue(state.activeCueIdx));
+      document.getElementById('shadow-mode-btn').addEventListener('click', startShadowingMode);
+      document.getElementById('mic-practice-btn').addEventListener('click', toggleMicPractice);
+      document.getElementById('close-mic-panel').addEventListener('click', () => {
+        if (state.isListening && state.recognition) state.recognition.stop();
+        document.getElementById('mic-panel').classList.add('hidden');
+      });
+
+      document.getElementById('play-cta-btn').addEventListener('click', () => {
+        const cta = CUES[state.activeCueIdx].cta;
+        if (cta) speakText(cta, 0.95, null, 'Đọc hiệu lệnh sân khấu');
+      });
+
+      document.getElementById('word-tip-replay').addEventListener('click', () => {
+        if (state.lastClickedWord) {
+          speakText(state.lastClickedWord, 0.6, null, `Đọc chậm: ${state.lastClickedWord}`);
+        }
+      });
+
+      // Display toggles
+      document.getElementById('toggle-phonetics-btn').addEventListener('click', (e) => {
+        state.showPhonetics = !state.showPhonetics;
+        e.target.textContent = `Phiên âm bồi: ${state.showPhonetics ? 'Bật' : 'Ẩn'}`;
+        e.target.className = state.showPhonetics
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-500';
+        renderActiveCue();
+      });
+
+      document.getElementById('toggle-vi-btn').addEventListener('click', (e) => {
+        state.showVi = !state.showVi;
+        e.target.textContent = `Dịch Việt: ${state.showVi ? 'Bật' : 'Ẩn'}`;
+        e.target.className = state.showVi
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-500';
+        renderActiveCue();
+      });
+
+      document.getElementById('font-dec-btn').addEventListener('click', () => {
+        if (state.fontSizeLevel > 0) {
+          state.fontSizeLevel--;
+          renderActiveCue();
+        }
+      });
+      document.getElementById('font-inc-btn').addEventListener('click', () => {
+        if (state.fontSizeLevel < 3) {
+          state.fontSizeLevel++;
+          renderActiveCue();
+        }
+      });
+
+      // Mastered toggle
+      document.getElementById('toggle-mastered-btn').addEventListener('click', () => {
+        const id = CUES[state.activeCueIdx].id;
+        state.mastered[id] = !state.mastered[id];
+        saveMastered();
+        renderCueList();
+        renderActiveCue();
+        showToast(state.mastered[id] ? 'Đã đánh dấu hoàn thành phần này!' : 'Đã bỏ đánh dấu hoàn thành.');
+      });
+
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        state.mastered = {};
+        saveMastered();
+        renderCueList();
+        renderActiveCue();
+        showToast('Đã đặt lại tiến độ luyện tập.');
+      });
+
+      // Studio Prev/Next
+      document.getElementById('prev-cue-btn').addEventListener('click', () => {
+        if (state.activeCueIdx > 0) {
+          stopAllAudio();
+          state.activeCueIdx--;
+          renderCueList();
+          renderActiveCue();
+        }
+      });
+      document.getElementById('next-cue-btn').addEventListener('click', () => {
+        if (state.activeCueIdx < CUES.length - 1) {
+          stopAllAudio();
+          state.activeCueIdx++;
+          renderCueList();
+          renderActiveCue();
+        }
+      });
+
+      // Vocab search & filters
+      document.getElementById('vocab-search').addEventListener('input', (e) => {
+        state.vocabQuery = e.target.value;
+        renderVocab();
+      });
+
+      document.querySelectorAll('.vocab-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vocabCat = btn.dataset.cat;
+          document.querySelectorAll('.vocab-cat-btn').forEach(b => {
+            b.className = b === btn
+              ? 'vocab-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white'
+              : 'vocab-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+          renderVocab();
+        });
+      });
+
+      // Stage Controls
+      document.getElementById('stage-prev-btn').addEventListener('click', () => {
+        if (state.stageCueIdx > 0) {
+          stopAllAudio();
+          state.stageCueIdx--;
+          renderStageCard();
+        }
+      });
+      document.getElementById('stage-next-btn').addEventListener('click', () => {
+        if (state.stageCueIdx < CUES.length - 1) {
+          stopAllAudio();
+          state.stageCueIdx++;
+          renderStageCard();
+        }
+      });
+      document.getElementById('stage-toggle-phonetics').addEventListener('click', () => {
+        state.stageShowPhonetics = !state.stageShowPhonetics;
+        renderStageCard();
+      });
+      document.getElementById('stage-play-btn').addEventListener('click', () => {
+        const cue = CUES[state.stageCueIdx];
+        speakText(cue.sentences.map(s => s.en).join(' '), state.rate, null, 'Đang đọc thẻ sân khấu...');
+      });
+
+      // Stage Timer
+      document.getElementById('timer-toggle-btn').addEventListener('click', (e) => {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          e.target.textContent = 'Chạy';
+          e.target.className = 'px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold';
+        } else {
+          state.timerInterval = setInterval(() => {
+            state.timerSeconds++;
+            document.getElementById('stage-timer-display').textContent = formatTimer(state.timerSeconds);
+          }, 1000);
+          e.target.textContent = 'Tạm dừng';
+          e.target.className = 'px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-semibold';
+        }
+      });
+      document.getElementById('timer-reset-btn').addEventListener('click', () => {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        state.timerSeconds = 0;
+        document.getElementById('stage-timer-display').textContent = '00:00';
+        const tBtn = document.getElementById('timer-toggle-btn');
+        tBtn.textContent = 'Chạy';
+        tBtn.className = 'px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold';
+      });
+
+      // Print Cue Cards
+      document.getElementById('print-cuecards-btn').addEventListener('click', () => {
+        buildPrintableCards();
+        window.print();
+      });
+
+      // Keyboard navigation in Stage mode
+      document.addEventListener('keydown', (e) => {
+        if (state.activeTab !== 'stage') return;
+        if (e.key === 'ArrowRight' && state.stageCueIdx < CUES.length - 1) {
+          state.stageCueIdx++;
+          renderStageCard();
+        } else if (e.key === 'ArrowLeft' && state.stageCueIdx > 0) {
+          state.stageCueIdx--;
+          renderStageCard();
+        }
+      });
+
+      // Initial render
+      renderCueList();
+      renderActiveCue();
+      buildPrintableCards();
+    });
+  </script>
+</body>
+</html>
